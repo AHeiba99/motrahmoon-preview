@@ -29,7 +29,7 @@ const DATA = [
 ['كم زكاة الفطر؟', 'كان الحد الأدنى 35 ج.م عن الفرد في 2026. ولم يُعلن مبلغ 2027 بعد. ويُتوقع أن يبدأ رمضان 1448 يوم الاثنين 8 فبراير 2027، والرؤية الشرعية هي التي تحدد.', 'رمضان عيد فطرة صيام']
 ]],
 ['الإهداء', '', [
-['هل أستطيع أن أتبرع باسم شخص آخر؟', 'نعم، حيًا كان أو متوفى. في صفحة التبرع اختر «نعم، باسم من أحب»، ثم اكتب الاسم والمناسبة.', 'هدية اهداء والدي والدتي امي ماما بابا متوفي ميت روح', 'ابدأ الإهداء', 'Donate.dc.html'],
+['هل أستطيع أن أتبرع باسم شخص آخر؟', 'نعم، حيًا كان أو متوفى. في صفحة التبرع اختر «نعم، باسم من أحب»، ثم اكتب الاسم والمناسبة.', 'هدية اهداء والدي والدتي امي ماما بابا متوفي ميت روح', 'ابدأ الإهداء', 'Donate.dc.html', '', true],
 ['ما المناسبات التي أختار منها؟', 'صدقة جارية، أو صدقة عن متوفى، أو هدية زواج، أو هدية مولود، أو هدية رمضان، أو هدية عيد الأم.', 'فرح زفاف سبوع كارت'],
 ['هل يظهر المبلغ على كارت الإهداء؟', 'لا. يظهر الاسم والمناسبة والمشروع واسمك إن كتبته.', 'كارت بطاقة قيمة'],
 ['كيف يصل الكارت إلى من أهديته؟', '[هل ترسله الجمعية إلى المتبرع أم إلى المُهدى إليه، ومتى]', 'ارسال بطاقة استلام'],
@@ -51,11 +51,10 @@ const DATA = [
 ['هل ستنشرون صوري إن ساعدتموني؟', 'لا نعرض وجوه من نساعدهم على الموقع. وتفاصيل التصوير والموافقة في سياسة الخصوصية، وهي مسودة تراجعها الجمعية.', 'خصوصية تصوير وجه نشر سر', 'اقرأ السياسة', 'Privacy.dc.html']
 ]]
 ];
-const norm = (t) => t.toLowerCase()
+const norm = (t) => DCLogic.digits(t).toLowerCase()
 .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0640]/g, '')
 .replace(/[أإآٱ]/g, 'ا').replace(/ؤ/g, 'و').replace(/[ئى]/g, 'ي').replace(/ء/g, '').replace(/ة/g, 'ه')
-.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-.replace(/(\d),(?=\d)/g, '$1')
+.replace(/(\d)[,٬،](?=\d)/g, '$1')
 .replace(/[^\u0621-\u064Aa-z0-9]+/g, ' ').trim();
 const SKIP = ['هل', 'ما', 'ماذا', 'كيف', 'من', 'في', 'على', 'عن', 'الى', 'او', 'ان', 'هو', 'هي', 'اين', 'متى', 'كم', 'يمكن', 'يمكنني', 'استطيع', 'اريد', 'ازاي', 'عايز', 'عاوز', 'ينفع', 'ممكن', 'فين', 'امتى', 'ايه', 'ليه', 'اللي'].map(norm);
 const bare = (w) => { const m = w.match(/^(?:وال|بال|لل|ال)(.{3,})$/); return m ? m[1] : w; };
@@ -80,12 +79,12 @@ label: g[0], note: g[1], show: hit[gi].some(Boolean) ? 'flex' : 'none',
 items: g[2].map((q, qi) => ({
 q: q[0], a: q[1], show: hit[gi][qi] ? 'block' : 'none', open: few && hit[gi][qi], shut: !(few && hit[gi][qi]),
 linked: !!q[3], link: q[3] || '', href: q[4] || 'Contact.dc.html',
-go: () => { if (q[5]) { try { sessionStorage.setItem('project', q[5]); } catch (e) {} } }
+go: q[4] === 'Donate.dc.html' ? DCLogic.give(q[5] || '', null, { gift: !!q[6] }) : null
 }))
 }));
 const themes = [['all', 'كل المواضيع']].concat(DATA.map((g) => [g[0], g[0]])).map(([k, label]) => {
 const on = !searching && s.theme === k;
-return { label: label, on: on, line: on ? '#00574B' : '#7C9A92', fill: on ? '#00574B' : '#FFFFFF', ink: on ? '#FFFFFF' : '#12332D', pick: () => this.setState({ theme: k, query: '' }) };
+return { label: label, on: on, line: on ? '#00574B' : '#708E86', fill: on ? '#00574B' : '#FFFFFF', ink: on ? '#FFFFFF' : '#12332D', pick: () => this.setState({ theme: k, query: '' }) };
 });
 const total = n === 1 ? 'سؤال واحد' : n === 2 ? 'سؤالان' : n <= 10 ? n + ' أسئلة' : n + ' سؤالًا';
 const asked = s.query.trim();
@@ -93,8 +92,8 @@ return {
 query: s.query, searching: searching, groups: groups, themes: themes, empty: searching && n === 0, asked: asked,
 count: searching && n === 0 ? 'لا توجد نتائج' : searching ? 'وجدنا ' + (n === 2 ? 'سؤالين' : n === 1 ? 'سؤالًا واحدًا' : total) : total,
 onQuery: (e) => this.setState({ query: e.target.value, theme: 'all' }),
-clear: () => this.setState({ query: '', theme: 'all' }),
-askLink: WA + encodeURIComponent('السلام عليكم، لدي سؤال: ' + asked)
+clear: () => this.setState({ query: '', theme: 'all' }, () => document.getElementById('faq-search').focus()),
+askLink: WA + DCLogic.encode('السلام عليكم، لدي سؤال: ' + asked)
 };
 }
 }

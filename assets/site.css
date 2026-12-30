@@ -10,6 +10,8 @@
 body{margin:0}
 img{width:auto;height:auto}
 .wait{visibility:hidden}
+html:not([data-ready]) [data-clock],html:not([data-ready]) #app a:not([href]){visibility:hidden}
+[data-pending]{cursor:default!important}
 /* Parts of the first HTML that belong to other screen sizes; app.js removes these classes. */
 @media (max-width:1020px){.mq-0-1020{display:none!important}}
 @media (max-width:640px){.mq-0-640{display:none!important}}
@@ -18,13 +20,13 @@ img{width:auto;height:auto}
 @media (min-width:640.02px) and (max-width:935px){.mq-641-935{display:none!important}}
 @media (min-width:935.02px){.mq-936-up{display:none!important}}
 @media (min-width:1020.02px){.mq-1021-up{display:none!important}}
-.reel{box-sizing:border-box;width:min(94vw,calc((100dvh - 190px) * 9 / 16),440px);min-width:min(94vw,260px);max-width:none;max-height:none;margin:auto;padding:14px;border:0;border-radius:20px;background:#003B33;color:#fff;font:400 16px/1.6 Alexandria,Tahoma,sans-serif}
+.reel{box-sizing:border-box;width:min(94vw,calc((100dvh - 190px) * 9 / 16),440px);min-width:min(94vw,260px);max-width:none;max-height:96vh;max-height:96dvh;overflow:auto;margin:auto;padding:14px;border:0;border-radius:20px;background:#003B33;color:#fff;font:400 16px/1.6 Alexandria,Tahoma,sans-serif}
 .reel::backdrop{background:rgba(0,26,22,.82)}
 .reel-open{overflow:hidden}
 .reel-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .reel h2{margin:0;min-width:0;font-size:17px;line-height:1.5;font-weight:600}
 .reel button{flex:none;min-height:44px;padding:6px 18px;border:0;border-radius:10px;background:#F9A826;color:#003B33;font:600 16px/1.5 Alexandria,Tahoma,sans-serif;cursor:pointer}
-.reel-film{aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#000}
+.reel-film{aspect-ratio:9/16;max-height:max(120px,calc(96dvh - 170px));border-radius:12px;overflow:hidden;background:#000}
 .reel-film iframe{display:block;width:100%;height:100%;border:0}
 .reel-out{display:inline-block;margin-top:8px;padding:9px 0;color:#FFC867;text-underline-offset:5px}
 .reel a:hover{color:#FFC867}

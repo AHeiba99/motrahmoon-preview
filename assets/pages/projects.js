@@ -16,7 +16,7 @@ const narrow = this.state.narrow;
 const cats = { all: ['الكل', '12 مشروعًا', 'مشاريع أخرى'], water: ['مياه', 'مشروعان', ''], home: ['سكن ودفء', '3 مشاريع', 'لبيت جديد'], food: ['إطعام', 'مشروعان', 'خارج مصر'], faith: ['مساجد وقرآن', 'مشروعان', 'لأهل القرآن'], health: ['علاج', 'مشروعان', 'مشاريع العلاج'], learn: ['تعليم', 'مشروعان', 'مشاريع التعليم'] };
 const filters = Object.keys(cats).map((k) => ({ label: cats[k][0], on: c === k, pick: () => this.setState({ cat: k }), line: c === k ? '#00574B' : '#7C9A92', fill: c === k ? '#00574B' : '#FFFFFF', ink: c === k ? '#FFFFFF' : '#12332D' }));
 const show = (...k) => c === 'all' || k.includes(c);
-const go = (p) => () => { try { sessionStorage.setItem('project', p); } catch (e) {} };
+const go = DCLogic.give;
 const yt = 'https://www.youtube.com/';
 const data = [
 { in: ['home'], name: 'سقف لبيت', img: 'roof.webp', pos: '50% 30%', label: 'آخر تكلفة موثقة', cost: '29,175 ج.م', cta: 'ساهم في سقف', text: 'سقف خشبي يحمي أسرة من المطر والبرد.', note: 'الفيوم، يوليو 2026. وقبلها سقف بتكلفة 15,500 ج.م في سبتمبر 2025.', zakat: 'يصح من الزكاة', video: 'shorts/W0bVajDKd5A', videoLabel: 'شاهد سقف الفيوم، يوليو 2026', page: 'Roof.dc.html' },

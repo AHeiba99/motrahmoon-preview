@@ -37,8 +37,10 @@ const clips = list.slice(0, s.count).map((d, n) => ({ id: 'clip-' + n, title: d[
 const filters = [['all', 'الكل'], ['water', 'مياه'], ['home', 'سكن ودفء'], ['food', 'إطعام'], ['faith', 'مساجد وقرآن'], ['care', 'علاج وتعليم']].map(([k, label]) => ({ label: label, on: c === k, pick: () => this.setState({ cat: k, count: 12 }), line: c === k ? '#00574B' : '#7C9A92', fill: c === k ? '#00574B' : '#FFFFFF', ink: c === k ? '#FFFFFF' : '#12332D' }));
 const more = () => {
 const first = s.count;
-this.setState({ count: first + 12 });
-setTimeout(() => { const el = document.getElementById('clip-' + first); if (el) el.focus({ preventScroll: true }); }, 60);
+this.setState({ count: first + 12 }, () => {
+const el = document.getElementById('clip-' + first);
+if (el) el.focus();
+});
 };
 return { filters: filters, clips: clips, shown: clips.length, total: list.length, hasMore: list.length > s.count, more: more };
 }

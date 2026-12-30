@@ -31,10 +31,13 @@
     box.append(bar, make('div', 'reel-film'), out);
     /* a press on the dark area around the clip closes it */
     box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+    window.addEventListener('pagehide', function () { if (box.open) box.close(); });
     box.addEventListener('close', function () {
+      if (box.open) return;
       box.querySelector('.reel-film').textContent = '';
       document.documentElement.classList.remove('reel-open');
       if (from && from.isConnected) from.focus({ preventScroll: true });
+      from = null;
     });
     document.body.append(box);
   }

@@ -13,7 +13,7 @@ const list = [
 ];
 const photos = list.map(([id, alt, pos, size], n) => ({ src: 'assets/img/' + id, alt: alt, pos: pos, size: size, on: n === i, line: n === i ? '#FFC867' : 'transparent', pick: () => this.setState({ i: n }) }));
 const costLink = 'https://wa.me/201055838929?text=' + encodeURIComponent('السلام عليكم، أريد معرفة تفاصيل تكلفة سقف الفيوم، يوليو 2026، بمبلغ 29,175 ج.م.');
-const give = () => { try { sessionStorage.setItem('project', 'سقف لبيت'); } catch (e) {} };
+const give = DCLogic.give('سقف لبيت');
 return { photos: photos, photo: photos[i].src, alt: photos[i].alt, pos: photos[i].pos, size: photos[i].size, give: give, costLink: costLink };
 }
 }

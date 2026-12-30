@@ -18,9 +18,12 @@ const PROJECTS = [
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-let start = 'وصلة مياه';
-try { const v = sessionStorage.getItem('project'); if (PROJECTS.some((p) => p[0] === v)) start = v; } catch (e) {}
+const project = (typeof history !== 'undefined' && history.state?.sharedProject) || DCLogic.take('motrahmoon-thanks').project;
+const start = PROJECTS.some((p) => p[0] === project) ? project : PROJECTS[0][0];
 this.state = { project: start, name: '', copied: '' };
+}
+componentDidMount() {
+try { history.replaceState({ ...history.state, sharedProject: this.state.project }, ''); } catch (e) {}
 }
 renderVals() {
 const s = this.state;
@@ -35,7 +38,7 @@ onProject: (e) => this.setState({ project: e.target.value, copied: '' }),
 onName: (e) => this.setState({ name: e.target.value, copied: '' }),
 hasPhoto: !!p[2], noPhoto: !p[2], photo: 'assets/img/' + (p[2] || 'logo-dove.webp'), photoAlt: p[3],
 text: text,
-shareLink: 'https://wa.me/?text=' + encodeURIComponent(text),
+shareLink: 'https://wa.me/?text=' + DCLogic.encode(text),
 copyLabel: s.copied === 'yes' ? 'تم النسخ' : 'نسخ النص',
 copyNote: s.copied === 'yes' ? 'نُسخ النص. الصقه حيث تحب.' : s.copied === 'no' ? 'لم نستطع النسخ. حدد النص أعلاه وانسخه.' : '',
 copy: async () => { let r = 'yes'; try { await navigator.clipboard.writeText(text); } catch (e) { r = 'no'; } this.setState({ copied: r }); },

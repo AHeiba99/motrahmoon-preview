@@ -23,7 +23,7 @@ if (s.days.length) lines.push('الأيام المناسبة: ' + s.days.join('�
 return {
 name: s.name, gov: s.gov, govs: govs, areas: areas, days: days,
 onName: (e) => this.setState({ name: e.target.value }), onGov: (e) => this.setState({ gov: e.target.value }),
-waLink: 'https://wa.me/201055838929?text=' + encodeURIComponent(lines.join('\n'))
+waLink: 'https://wa.me/201055838929?text=' + DCLogic.encode(lines.join('\n'))
 };
 }
 }

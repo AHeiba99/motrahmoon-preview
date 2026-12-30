@@ -16,7 +16,7 @@ const list = [
 ];
 const photos = list.map(([id, alt], n) => ({ src: 'assets/img/' + id, alt: alt, on: n === i, line: n === i ? '#00574B' : 'transparent', pick: () => this.setState({ i: n }) }));
 const costLink = 'https://wa.me/201055838929?text=' + encodeURIComponent('السلام عليكم، أريد معرفة تفاصيل تكلفة وصلة المياه.');
-const give = () => { try { sessionStorage.setItem('project', 'وصلة مياه'); } catch (e) {} };
+const give = DCLogic.give('وصلة مياه');
 return { give: give, costLink: costLink, photos: photos, photo: photos[i].src, alt: photos[i].alt };
 }
 }

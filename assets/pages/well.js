@@ -12,7 +12,7 @@ const list = [
 ];
 const photos = list.map(([id, alt, pos, size], n) => ({ src: 'assets/img/' + id, alt: alt, pos: pos, size: size, on: n === i, line: n === i ? '#00574B' : 'transparent', pick: () => this.setState({ i: n }) }));
 const costLink = 'https://wa.me/201055838929?text=' + encodeURIComponent('السلام عليكم، أريد معرفة تفاصيل تكلفة بئر المياه.');
-const give = () => { try { sessionStorage.setItem('project', 'بئر مياه'); } catch (e) {} };
+const give = DCLogic.give('بئر مياه');
 const wells = [
 { no: '23', url: 'https://www.youtube.com/shorts/ZsM9WyoeOS8', date: '24 فبراير 2026' },
 { no: '20', url: 'https://www.youtube.com/shorts/yCIIz_0T9_4', date: '20 فبراير 2026' },

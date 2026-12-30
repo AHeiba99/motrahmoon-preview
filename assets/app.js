@@ -67,6 +67,61 @@
     this.props = props || {};
     this.state = {};
   }
+  /* Validate grouping before removing separators. Keep the original field value and caret. */
+  DCLogic.digits = function (s) {
+    return s.replace(/[\u200e\u200f\u061c]/g, '').replace(/[٠-٩۰-۹]/g, function (d) {
+      return String(d.charCodeAt(0) & 15);
+    });
+  };
+  DCLogic.numberText = function (raw) {
+    var s = DCLogic.digits(raw).trim().replace(/[٬،]/g, ',').replace(/٫/g, '.').replace(/[\u00a0\u202f]/g, ' ');
+    if (!s) return '';
+    if (!/^(?:\d+|\d{1,3}([, ])\d{3}(?:\1\d{3})*)(?:\.\d+)?$/.test(s)) return null;
+    return s.replace(/[, ]/g, '');
+  };
+  DCLogic.pounds = function (custom, preset) {
+    if (custom === '') return preset;
+    var s = DCLogic.numberText(custom);
+    return /^\d{1,9}$/.test(s) && Number(s) > 0 ? Number(s) : null;
+  };
+  /* A length-limited field can end in half a surrogate pair. Encode it like a browser URL. */
+  DCLogic.encode = function (value) {
+    return encodeURIComponent(value.replace(/[\uD800-\uDFFF]/gu, '\uFFFD'));
+  };
+
+  /* One complete selection per navigation. Keep receipt sharing separate from new gifts. */
+  DCLogic.give = function (project, amount, extra, key) {
+    return function (e) {
+      if (e && (e.defaultPrevented || e.altKey || e.button)) return;
+      var next = Object.assign({ project: project, amount: amount ? String(amount) : '' }, extra);
+      if (!e || !(e.ctrlKey || e.metaKey || e.shiftKey)) {
+        try { sessionStorage.setItem(key || 'motrahmoon-donate', JSON.stringify(next)); return; } catch (_) {}
+      }
+      // A separate tab or blocked storage cannot reliably carry an amount. Ask for it again.
+      var link = e && e.currentTarget;
+      if (!link) return;
+      var href = link.getAttribute('href');
+      var params = new URLSearchParams({ choose: project, required: amount ? '1' : '0' });
+      if (next.gift) params.set('gift', next.occasion || '1');
+      if (next.all) params.set('all', '1');
+      link.setAttribute('href', href + '#' + params);
+      setTimeout(function () { link.setAttribute('href', href); }, 0);
+    };
+  };
+  DCLogic.take = function (key) {
+    if (typeof location !== 'undefined' && location.hash.startsWith('#choose=')) {
+      var params = new URLSearchParams(location.hash.slice(1));
+      return { project: params.get('choose'), choose: params.get('required') === '1',
+        gift: params.has('gift'), occasion: params.get('gift'), all: params.has('all') };
+    }
+    var value;
+    try {
+      value = JSON.parse(sessionStorage.getItem(key));
+      sessionStorage.removeItem(key);
+    } catch (_) {}
+    return value || {};
+  };
+
   DCLogic.prototype.setState = function (change, done) {
     (this.$queue = this.$queue || []).push([change, done]);
     schedule(this);
@@ -350,9 +405,23 @@
     start: function (name) {
       document.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'IMG') plain(e.target); }, true);
       Array.prototype.forEach.call(document.images, function (img) { if (img.complete && !img.naturalWidth && img.currentSrc) plain(img); });
+      document.addEventListener('click', function (e) {
+        var link = e.target.closest && e.target.closest('a[href="donate.html"]');
+        if (link && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+          try { sessionStorage.removeItem('motrahmoon-donate'); } catch (_) {}
+        }
+      }, true);
       var app = document.getElementById('app'), ready = [];
-      start(name, {}, { p: app, n: app.firstChild, keep: true, svg: false, ready: ready });
+      var page = start(name, {}, { p: app, n: app.firstChild, keep: true, svg: false, ready: ready });
+      // History traversal can restore native control values silently after the page script ran.
+      root.addEventListener('pageshow', function () {
+        setTimeout(function () { page.forceUpdate(); }, 0);
+      });
       run(ready);
+      app.querySelectorAll('[data-pending]').forEach(function (el) {
+        el.disabled = false;
+        el.removeAttribute('data-pending');
+      });
       document.documentElement.setAttribute('data-ready', '');
     }
   };

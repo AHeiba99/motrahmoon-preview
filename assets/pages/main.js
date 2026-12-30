@@ -6,22 +6,20 @@ this.state = { cause: 'وصلة مياه', amount: 200, custom: '' };
 }
 renderVals() {
 const s = this.state;
-const digits = (v) => v.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
 const look = (on) => ({ on: on, line: on ? '#00574B' : '#7C9A92', fill: on ? '#D5E6E0' : '#FFFFFF' });
 const causes = ['وصلة مياه', 'سقف لبيت', 'شنطة غذائية', 'إطعام في غزة', 'دفء الشتاء', 'حيث الحاجة أكبر'].map((l) => ({ label: l, pick: () => this.setState({ cause: l }), ...look(s.cause === l) }));
 const amounts = [100, 200, 500].map((n) => ({ label: String(n), pick: () => this.setState({ amount: n, custom: '' }), ...look(!s.custom && s.amount === n) }));
-const raw = digits(s.custom).replace(/[,٬،](?=\d{3}(\D|$))/g, '').trim();
-const picked = raw === '' ? s.amount : Number(raw);
-const amountBad = raw !== '' && !(/^\d+$/.test(raw) && picked >= 1);
-const save = (p, a) => () => { try { sessionStorage.setItem('project', p); if (a) sessionStorage.setItem('amount', String(a)); } catch (e) {} };
+const picked = DCLogic.pounds(s.custom, s.amount);
+const amountBad = picked === null;
+const save = DCLogic.give;
 const W = 'https://www.youtube.com/watch?v=', S = 'https://www.youtube.com/shorts/';
 const reels = [['خط مياه', 'الفيوم، ديسمبر 2026', 'Emq875fHN94', 'fayoum-line.webp', 'حفار يشق مسار خط مياه'], ['مقاعد دار تحفيظ', 'كفر الشيخ، مايو 2026', 'WOL0YsWqvwU', 'benches.webp', 'مقاعد خشبية جديدة'], ['بناء مسجد', 'الفيوم، أبريل 2026', 'BJntKgGwOsY', 'mosque.webp', 'عمال يصبون خرسانة مسجد'], ['أبواب دار تحفيظ', 'كفر الشيخ، أبريل 2026', 'oyXXWBrdtNU', 'quran-school.webp', 'عاملان ينزلان أبوابًا خشبية'], ['بئر مياه', 'فبراير 2026', 'ZsM9WyoeOS8', 'well-pipe.webp', 'عمال ينزلون ماسورة بئر'], ['طلمبة بئر', 'فبراير 2026', 'yCIIz_0T9_4', 'hero-well.webp', 'عاملان يركبان طلمبة بئر'], ['سقف لبيت', 'سبتمبر 2025', '', 'roof-nail.webp', 'متطوع يثبت ألواح السقف بمطرقة']].map((r) => ({ title: r[0], meta: r[1], url: r[2] ? S + r[2] : W + 'wbpwY8iTpmA', img: 'assets/img/' + r[3], alt: r[4] }));
 const slide = (d) => () => { const el = document.getElementById('reels-row'); if (el) el.scrollBy({ left: d * el.clientWidth * 0.7, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
 return {
 causes: causes, amountBad: amountBad, amountOk: !amountBad, amounts: amounts, custom: s.custom,
 onCustom: (e) => this.setState({ custom: e.target.value }),
-cta: 'تبرع بـ ' + (amountBad ? '—' : picked.toLocaleString('en-US')) + ' ج.م',
-carry: save(s.cause, picked), goOther: () => { try { sessionStorage.removeItem('project'); sessionStorage.setItem('all', '1'); if (!amountBad) sessionStorage.setItem('amount', String(picked)); } catch (e) {} }, goGift: () => { try { sessionStorage.setItem('gift', '1'); } catch (e) {} },
+cta: this.props.staticPage ? 'تبرع الآن' : 'تبرع بـ ' + (amountBad ? '—' : picked.toLocaleString('en-US')) + ' ج.م',
+carry: save(s.cause, picked), goOther: save('', picked, { all: true }), goGift: save('', null, { gift: true }),
 goRoof: save('سقف لبيت'), goDevice: save('أجهزة طبية'), goSchool: save('حملة المدارس'), goGaza: save('إطعام في غزة'), goWinter: save('دفء الشتاء'),
 reels: reels, reelsNext: slide(-1), reelsBack: slide(1)
 };
