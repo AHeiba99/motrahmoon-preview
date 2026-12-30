@@ -1,0 +1,359 @@
+/*
+ * Motrahmoon site runtime. Written for this site; no dependencies, no eval.
+ *
+ * Every page arrives as finished HTML. This file attaches the page's logic to that HTML
+ * and then changes only the parts that depend on state, so focus, the text caret, open
+ * <details> and the scroll position are never lost.
+ *
+ * Template nodes (made by build.mjs):
+ *   "text"                         fixed text
+ *   3                              the next 3 DOM nodes never change, leave them alone
+ *   [0, parts]                     text with holes
+ *   [1, tag, fixed, live, on, kids] element: fixed attributes, attributes with holes, events, children
+ *   [2, path, kids]                shown only while the value is true
+ *   [3, path, name, kids]          repeated for every item of a list
+ *   [4, component, props]          Header or Footer
+ * parts: a string is literal text, an array is a path into the page's values.
+ */
+(function (root) {
+  'use strict';
+
+  var SVG = 'http://www.w3.org/2000/svg';
+  var FILES = { Main: 'index', Field: 'gallery', English: 'en' };
+  var pages = {};
+
+  /* ---------- values (also used by build.mjs to write the HTML) ---------- */
+
+  function get(scope, path) {
+    var v = scope;
+    for (var i = 0; i < path.length; i++) {
+      if (v === null || v === undefined) return undefined;
+      v = v[path[i]];
+    }
+    return v;
+  }
+
+  function show(v) { return v === null || v === undefined || v === true || v === false ? '' : String(v); }
+
+  function text(parts, scope) {
+    var out = '';
+    for (var i = 0; i < parts.length; i++) out += typeof parts[i] === 'string' ? parts[i] : show(get(scope, parts[i]));
+    return out;
+  }
+
+  /* 'Donate.dc.html' in the design is 'donate.html' on the site. */
+  function link(url) {
+    return url.replace(/^([A-Z][A-Za-z]*)\.dc\.html/, function (all, name) { return (FILES[name] || name.toLowerCase()) + '.html'; });
+  }
+
+  /* Returns the attribute's text, or null when the attribute should not be there. */
+  function attr(name, parts, scope) {
+    var v;
+    if (parts.length === 1 && typeof parts[0] !== 'string') {
+      v = get(scope, parts[0]);
+      if (v === null || v === undefined) return null;
+      if (v === true || v === false) {
+        if (name.slice(0, 5) === 'aria-') return String(v);
+        return v ? '' : null;
+      }
+      v = String(v);
+    } else v = text(parts, scope);
+    return name === 'href' ? link(v) : v;
+  }
+
+  /* ---------- page logic base class ---------- */
+
+  function DCLogic(props) {
+    this.props = props || {};
+    this.state = {};
+  }
+  DCLogic.prototype.setState = function (change, done) {
+    (this.$queue = this.$queue || []).push([change, done]);
+    schedule(this);
+  };
+  DCLogic.prototype.forceUpdate = function (done) { this.setState(null, done); };
+  DCLogic.prototype.renderVals = function () { return {}; };
+
+  function schedule(c) {
+    if (c.$waiting || !c.$block) return;
+    c.$waiting = true;
+    Promise.resolve().then(function () { c.$waiting = false; flush(c); });
+  }
+
+  function applyQueue(c) {
+    var queue = c.$queue || [], done = [];
+    c.$queue = [];
+    queue.forEach(function (q) {
+      var change = typeof q[0] === 'function' ? q[0](c.state, c.props) : q[0];
+      if (change) c.state = Object.assign({}, c.state, change);
+      if (q[1]) done.push(q[1]);
+    });
+    return done;
+  }
+
+  function flush(c, oldProps) {
+    if (c.$gone) return;
+    var before = c.state, done = applyQueue(c);
+    c.$block.update(c.renderVals() || {});
+    if (c.componentDidUpdate) c.componentDidUpdate(oldProps || c.props, before);
+    done.forEach(function (f) { f.call(c); });
+  }
+
+  /* ---------- DOM ---------- */
+  /* A cursor is { p: parent, n: next node, keep: true while attaching to existing HTML, svg, ready: [] } */
+
+  function is(node, mark) { return !!node && node.nodeType === 8 && node.data === mark; }
+
+  function mismatch(c, wanted) {
+    var n = c.n;
+    throw new Error('The HTML does not match the template: wanted ' + wanted + ', found ' + (n ? n.nodeName + ' ' + String(n.data || '').slice(0, 40) : 'nothing') + ' in ' + c.p.nodeName);
+  }
+
+  function comment(c, mark) {
+    if (c.keep) {
+      if (!is(c.n, mark)) mismatch(c, mark);
+      var old = c.n;
+      c.n = old.nextSibling;
+      return old;
+    }
+    return c.p.insertBefore(document.createComment(mark), c.n);
+  }
+
+  /* The "]" that closes the block the cursor is in. */
+  function closing(node) {
+    for (var depth = 0; node; node = node.nextSibling) {
+      if (is(node, '[')) depth++;
+      else if (is(node, ']') && depth-- === 0) return node;
+    }
+    return null;
+  }
+
+  function clear(from, to) {
+    while (from && from !== to) { var next = from.nextSibling; from.parentNode.removeChild(from); from = next; }
+  }
+
+  function kids(list, scope, c) {
+    var live = [];
+    for (var i = 0; i < list.length; i++) {
+      var made = make(list[i], scope, c);
+      if (made) live.push(made);
+    }
+    return {
+      update: function (s) { for (var i = 0; i < live.length; i++) live[i].update(s); },
+      drop: function () { for (var i = 0; i < live.length; i++) if (live[i].drop) live[i].drop(); }
+    };
+  }
+
+  function make(t, scope, c) {
+    if (typeof t === 'number') {
+      while (t--) { if (!c.n) mismatch(c, 'a fixed node'); c.n = c.n.nextSibling; }
+      return null;
+    }
+    if (typeof t === 'string') { textNode(t, c); return null; }
+    return [liveText, element, when, each, component][t[0]](t, scope, c);
+  }
+
+  function textNode(value, c) {
+    var n;
+    if (c.keep && c.n && c.n.nodeType === 3) {
+      n = c.n;
+      c.n = n.nextSibling;
+      if (n.data !== value) n.data = value;
+      return n;
+    }
+    if (c.keep && value.trim()) mismatch(c, 'text');
+    return c.p.insertBefore(document.createTextNode(value), c.n);
+  }
+
+  function liveText(t, scope, c) {
+    var last = text(t[1], scope), n;
+    /* Between two "|" marks: one copy of the text for each screen size. Keep only the right one. */
+    if (c.keep && is(c.n, '|')) {
+      var first = c.n, end = first.nextSibling;
+      while (end && !is(end, '|')) end = end.nextSibling;
+      if (!end) mismatch(c, '|');
+      c.n = end.nextSibling;
+      clear(first, c.n);
+      n = c.p.insertBefore(document.createTextNode(last), c.n);
+      return { update: function (s) { var v = text(t[1], s); if (v !== last) n.data = last = v; } };
+    }
+    if (c.keep && !(c.n && c.n.nodeType === 3)) n = c.p.insertBefore(document.createTextNode(last), c.n);
+    else n = textNode(last, c);
+    return { update: function (s) { var v = text(t[1], s); if (v !== last) n.data = last = v; } };
+  }
+
+  function element(t, scope, c) {
+    var tag = t[1], live = t[3] || {}, on = t[4] || {}, names = Object.keys(live), last = {}, calls = {}, n, control = null;
+    var svg = c.svg || tag === 'svg', fresh = !c.keep, inner;
+    if (fresh) {
+      n = svg ? document.createElementNS(SVG, tag) : document.createElement(tag);
+      for (var k in t[2]) n.setAttribute(k, t[2][k]);
+    } else {
+      n = c.n;
+      if (!n || n.nodeType !== 1 || n.localName.toLowerCase() !== tag.toLowerCase()) mismatch(c, '<' + tag + '>');
+      c.n = n.nextSibling;
+      /* "mq-" and "wait" classes only guide the page before this script runs. */
+      (n.getAttribute('class') || '').split(' ').forEach(function (x) { if (/^(mq-|wait$)/.test(x)) n.classList.remove(x); });
+      if (n.getAttribute('class') === '') n.removeAttribute('class');
+    }
+    if (live.value && /^(input|textarea|select)$/.test(tag)) {
+      control = live.value;
+      names.splice(names.indexOf('value'), 1);
+    }
+    names.forEach(function (name) { last[name] = n.getAttribute(name); });
+
+    function attributes(s) {
+      names.forEach(function (name) {
+        var v = attr(name, live[name], s);
+        if (v === last[name]) return;
+        last[name] = v;
+        if (v === null) n.removeAttribute(name); else n.setAttribute(name, v);
+      });
+      for (var e in on) calls[e] = get(s, on[e]);
+    }
+    function value(s) {
+      if (!control) return;
+      var v = text(control, s);
+      if (n.value !== v) n.value = v;
+    }
+
+    attributes(scope);
+    inner = kids(t[5] || [], scope, { p: n, n: n.firstChild, keep: c.keep, svg: svg && tag !== 'foreignObject', ready: c.ready });
+    value(scope);
+    Object.keys(on).forEach(function (e) {
+      n.addEventListener(e, function (event) { if (typeof calls[e] === 'function') return calls[e](event); });
+    });
+    if (fresh) c.p.insertBefore(n, c.n);
+    return { update: function (s) { attributes(s); inner.update(s); value(s); }, drop: inner.drop };
+  }
+
+  function when(t, scope, c) {
+    var block = null, start = comment(c, '['), end;
+    function open(s) {
+      var add = { p: end.parentNode, n: end, keep: false, svg: c.svg, ready: [] };
+      block = kids(t[2], s, add);
+      return add.ready;
+    }
+    if (c.keep) {
+      end = closing(c.n);
+      if (!end) mismatch(c, ']');
+      if (!get(scope, t[1])) clear(c.n, end);
+      else if (c.n === end) push(c.ready, open(scope));
+      else block = kids(t[2], scope, c);
+      c.n = end.nextSibling;
+    } else {
+      if (get(scope, t[1])) block = kids(t[2], scope, c);
+      end = comment(c, ']');
+    }
+    return {
+      update: function (s) {
+        if (!get(s, t[1])) {
+          if (block) { block.drop(); clear(start.nextSibling, end); block = null; }
+        } else if (block) block.update(s);
+        else run(open(s));
+      },
+      drop: function () { if (block) block.drop(); }
+    };
+  }
+
+  function each(t, scope, c) {
+    var items = [], end;
+    comment(c, '[');
+    function inside(s, list, i) {
+      var own = Object.create(s);
+      own[t[2]] = list[i];
+      own.$index = i;
+      return own;
+    }
+    function add(s, list, i, cur) {
+      var mark = comment(cur, ',');
+      items.push({ mark: mark, block: kids(t[3], inside(s, list, i), cur) });
+    }
+    function rows(s) { var list = get(s, t[1]); return Array.isArray(list) ? list : []; }
+
+    var list = rows(scope), i = 0;
+    if (c.keep) {
+      end = closing(c.n);
+      if (!end) mismatch(c, ']');
+      while (i < list.length && is(c.n, ',')) add(scope, list, i++, c);
+      clear(c.n, end);
+      var more = { p: end.parentNode, n: end, keep: false, svg: c.svg, ready: c.ready };
+      while (i < list.length) add(scope, list, i++, more);
+      c.n = end.nextSibling;
+    } else {
+      while (i < list.length) add(scope, list, i++, c);
+      end = comment(c, ']');
+    }
+    return {
+      update: function (s) {
+        var list = rows(s), ready = [];
+        while (items.length > list.length) {
+          var gone = items.pop();
+          gone.block.drop();
+          clear(gone.mark, end);
+        }
+        for (var i = 0; i < items.length; i++) items[i].block.update(inside(s, list, i));
+        var cur = { p: end.parentNode, n: end, keep: false, svg: c.svg, ready: ready };
+        while (items.length < list.length) add(s, list, items.length, cur);
+        run(ready);
+      },
+      drop: function () { items.forEach(function (x) { x.block.drop(); }); }
+    };
+  }
+
+  function component(t, scope, c) {
+    function props(s) { var p = {}; for (var k in t[2]) p[k] = attr(k, t[2][k], s); return p; }
+    var now = props(scope), inst = start(t[1], now, c);
+    return {
+      update: function (s) {
+        var next = props(s), old = now;
+        if (Object.keys(next).every(function (k) { return next[k] === old[k]; })) return;
+        inst.props = now = next;
+        flush(inst, old);
+      },
+      drop: function () { stop(inst); }
+    };
+  }
+
+  function start(name, props, c) {
+    var page = pages[name], inst = new page.type(props);
+    inst.props = props;
+    applyQueue(inst);
+    inst.$block = kids(page.template, inst.renderVals() || {}, c);
+    c.ready.push(function () {
+      if (inst.componentDidMount) inst.componentDidMount();
+      if (inst.$queue && inst.$queue.length) schedule(inst);
+    });
+    return inst;
+  }
+
+  function stop(inst) {
+    inst.$block.drop();
+    inst.$gone = true;
+    if (inst.componentWillUnmount) inst.componentWillUnmount();
+  }
+
+  function push(to, from) { from.forEach(function (f) { to.push(f); }); }
+  function run(list) { list.forEach(function (f) { f(); }); }
+
+  /* ---------- pictures: old browsers without WebP get the JPG or PNG ---------- */
+
+  function plain(img) {
+    if (/assets\/img\/[^?]+\.webp$/.test(img.getAttribute('src') || '')) img.src = img.getAttribute('src').replace(/\.webp$/, /logo/.test(img.src) ? '.png' : '.jpg');
+  }
+
+  /* ---------- public ---------- */
+
+  root.Site = {
+    get: get, text: text, attr: attr, link: link, pages: pages,
+    page: function (name, template, define) { pages[name] = { template: template, type: define(DCLogic) }; },
+    start: function (name) {
+      document.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'IMG') plain(e.target); }, true);
+      Array.prototype.forEach.call(document.images, function (img) { if (img.complete && !img.naturalWidth && img.currentSrc) plain(img); });
+      var app = document.getElementById('app'), ready = [];
+      start(name, {}, { p: app, n: app.firstChild, keep: true, svg: false, ready: ready });
+      run(ready);
+      document.documentElement.setAttribute('data-ready', '');
+    }
+  };
+})(typeof window === 'undefined' ? globalThis : window);

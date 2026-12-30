@@ -1,0 +1,32 @@
+Site.page("Main", [[1,"div",0,0,0,[1,[4,"Header",{"page":["Main"]}],1,[1,"main",0,0,0,[3,[1,"section",0,0,0,[1,[1,"div",0,0,0,[1,[1,"div",0,0,0,[3,[1,"div",0,0,0,[1,[3,["causes"],"c",[" ",[1,"button",{"type":"button"},{"aria-pressed":[["c","on"]],"style":["min-height: 46px; padding: 8px 18px; border-radius: 10px; border: 2px solid ",["c","line"],"; background: ",["c","fill"],"; color: #12332D; font-size: 16px; cursor: pointer"]},{"click":["c","pick"]},[[0,[["c","label"]]]]]," "]],1,[1,"a",0,0,{"click":["goOther"]},[2]],1]],1]],1,[1,"div",0,0,0,[3,[1,"div",0,0,0,[1,[3,["amounts"],"a",[" ",[1,"button",{"type":"button"},{"aria-pressed":[["a","on"]],"style":["min-height: 46px; padding: 8px 18px; border-radius: 10px; border: 2px solid ",["a","line"],"; background: ",["a","fill"],"; color: #12332D; font-size: 16px; font-weight: 600; cursor: pointer"]},{"click":["a","pick"]},[[0,[["a","label"]]]]]," "]],1,[1,"input",0,{"aria-invalid":[["amountBad"]],"value":[["custom"]]},{"input":["onCustom"]},[]],1,[2,["amountBad"],[[1,"p",{"role":"alert","style":"flex-basis: 100%; margin: 0; font-size: 15px; color: #A32100"},null,null,["اكتب مبلغًا صحيحًا، جنيهًا واحدًا أو أكثر"]]]],1]],1]],1,[2,["amountOk"],[[1,"a",{"href":"donate.html","style":"flex: 1 1 200px; text-align: center; background: #F9A826; color: #003B33; font-weight: 700; font-size: 18px; text-decoration: none; padding: 13px 24px; border-radius: 10px"},null,{"click":["carry"]},[[0,[["cta"]]]]]]],1]],3]],3,[1,"section",0,0,0,[1,[1,"div",0,0,0,[3,[1,"div",0,0,0,[1,[1,"button",0,0,{"click":["reelsBack"]},[1]],1,[1,"button",0,0,{"click":["reelsNext"]},[1]],1]],1]],1,[1,"ul",0,0,0,[1,[3,["reels"],"r",[" ",[1,"li",{"style":"flex: none; width: clamp(200px, 18vw, 236px); scroll-snap-align: start"},null,null,[[1,"a",{"target":"_blank","rel":"noopener","style":"position: relative; display: block; aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; background: #003B33; color: #FFFFFF; text-decoration: none"},{"href":[["r","url"]]},null,[[1,"img",{"loading":"lazy","decoding":"async","style":"width: 100%; height: 100%; object-fit: cover; display: block"},{"src":[["r","img"]],"alt":[["r","alt"]]},null,[]],[1,"span",{"style":"position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 43, 37, 0.94) 0%, rgba(0, 43, 37, 0.72) 26%, rgba(0, 43, 37, 0) 56%)"},null,null,[]],[1,"svg",{"aria-hidden":"true","width":"52","height":"52","viewBox":"0 0 48 48","style":"position: absolute; top: 14px; right: 14px"},null,null,[[1,"circle",{"cx":"24","cy":"24","r":"24","fill":"#F9A826"},null,null,[]],[1,"path",{"d":"M19 15l15 9-15 9z","fill":"#003B33"},null,null,[]]]],[1,"span",{"style":"position: absolute; right: 16px; left: 16px; bottom: 16px"},null,null,[[1,"span",{"style":"display: block; font-size: 19px; line-height: 1.5; font-weight: 700"},null,null,[[0,[["r","title"]]]]],[1,"span",{"style":"display: block; margin-top: 2px; font-size: 15px; color: #DCEBE6"},null,null,[[0,[["r","meta"]]]]]]]]]]]," "]],3]],3]],3,[1,"section",0,0,0,[1,[1,"div",0,0,0,[3,[1,"div",0,0,0,[1,[1,"article",0,0,0,[3,[1,"div",0,0,0,[2,[1,"a",0,0,{"click":["goRoof"]},[1]],1]],1]],3]],1,[1,"div",0,0,0,[1,[1,"article",0,0,0,[3,[1,"a",0,0,{"click":["goDevice"]},[1]]]],1,[1,"article",0,0,0,[3,[1,"a",0,0,{"click":["goSchool"]},[1]]]],1,[1,"article",0,0,0,[3,[1,"a",0,0,{"click":["goGaza"]},[1]]]],1,[1,"article",0,0,0,[3,[1,"a",0,0,{"click":["goWinter"]},[1]]]],1]],1]],1]],3,[1,"section",0,0,0,[1,[1,"div",0,0,0,[1,[1,"div",0,0,0,[5,[1,"a",0,0,{"click":["goGift"]},[1]],1]],3]],1]],3]],1,[4,"Footer",{}],3]]], function (DCLogic) {
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { cause: 'وصلة مياه', amount: 200, custom: '' };
+}
+renderVals() {
+const s = this.state;
+const digits = (v) => v.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+const look = (on) => ({ on: on, line: on ? '#00574B' : '#7C9A92', fill: on ? '#D5E6E0' : '#FFFFFF' });
+const causes = ['وصلة مياه', 'سقف لبيت', 'شنطة غذائية', 'إطعام في غزة', 'دفء الشتاء', 'حيث الحاجة أكبر'].map((l) => ({ label: l, pick: () => this.setState({ cause: l }), ...look(s.cause === l) }));
+const amounts = [100, 200, 500].map((n) => ({ label: String(n), pick: () => this.setState({ amount: n, custom: '' }), ...look(!s.custom && s.amount === n) }));
+const raw = digits(s.custom).replace(/[,٬،](?=\d{3}(\D|$))/g, '').trim();
+const picked = raw === '' ? s.amount : Number(raw);
+const amountBad = raw !== '' && !(/^\d+$/.test(raw) && picked >= 1);
+const save = (p, a) => () => { try { sessionStorage.setItem('project', p); if (a) sessionStorage.setItem('amount', String(a)); } catch (e) {} };
+const W = 'https://www.youtube.com/watch?v=', S = 'https://www.youtube.com/shorts/';
+const reels = [['خط مياه', 'الفيوم، ديسمبر 2026', 'Emq875fHN94', 'fayoum-line.webp', 'حفار يشق مسار خط مياه'], ['مقاعد دار تحفيظ', 'كفر الشيخ، مايو 2026', 'WOL0YsWqvwU', 'benches.webp', 'مقاعد خشبية جديدة'], ['بناء مسجد', 'الفيوم، أبريل 2026', 'BJntKgGwOsY', 'mosque.webp', 'عمال يصبون خرسانة مسجد'], ['أبواب دار تحفيظ', 'كفر الشيخ، أبريل 2026', 'oyXXWBrdtNU', 'quran-school.webp', 'عاملان ينزلان أبوابًا خشبية'], ['بئر مياه', 'فبراير 2026', 'ZsM9WyoeOS8', 'well-pipe.webp', 'عمال ينزلون ماسورة بئر'], ['طلمبة بئر', 'فبراير 2026', 'yCIIz_0T9_4', 'hero-well.webp', 'عاملان يركبان طلمبة بئر'], ['سقف لبيت', 'سبتمبر 2025', '', 'roof-nail.webp', 'متطوع يثبت ألواح السقف بمطرقة']].map((r) => ({ title: r[0], meta: r[1], url: r[2] ? S + r[2] : W + 'wbpwY8iTpmA', img: 'assets/img/' + r[3], alt: r[4] }));
+const slide = (d) => () => { const el = document.getElementById('reels-row'); if (el) el.scrollBy({ left: d * el.clientWidth * 0.7, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+return {
+causes: causes, amountBad: amountBad, amountOk: !amountBad, amounts: amounts, custom: s.custom,
+onCustom: (e) => this.setState({ custom: e.target.value }),
+cta: 'تبرع بـ ' + (amountBad ? '—' : picked.toLocaleString('en-US')) + ' ج.م',
+carry: save(s.cause, picked), goOther: () => { try { sessionStorage.removeItem('project'); sessionStorage.setItem('all', '1'); if (!amountBad) sessionStorage.setItem('amount', String(picked)); } catch (e) {} }, goGift: () => { try { sessionStorage.setItem('gift', '1'); } catch (e) {} },
+goRoof: save('سقف لبيت'), goDevice: save('أجهزة طبية'), goSchool: save('حملة المدارس'), goGaza: save('إطعام في غزة'), goWinter: save('دفء الشتاء'),
+reels: reels, reelsNext: slide(-1), reelsBack: slide(1)
+};
+}
+}
+return Component;
+});
+Site.start("Main");
