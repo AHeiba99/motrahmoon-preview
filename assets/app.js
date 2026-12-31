@@ -99,6 +99,70 @@
     return encodeURIComponent(value.replace(/[\uD800-\uDFFF]/gu, '\uFFFD'));
   };
 
+  /* Draws a gift or share card as a picture on the visitor's device. Nothing is uploaded, and no amount is ever drawn.
+     Returns 'saved', 'shared' or 'no'. */
+  DCLogic.card = async function (card) {
+    try {
+      var W = 1080, font = 'Alexandria, Tahoma, sans-serif';
+      if (document.fonts) await Promise.all(['500 40px ', '700 60px '].map(function (f) { return document.fonts.load(f + font, 'متراحمون'); }));
+      var load = function (src) {
+        return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; });
+      };
+      var logo = await load(card.logo), photo = card.photo ? await load(card.photo) : null;
+      var canvas = document.createElement('canvas'), g = canvas.getContext('2d');
+      var wrap = function (text, size, weight, color, gap) {
+        g.font = weight + ' ' + size + 'px ' + font;
+        var rows = [], row = '';
+        text.split(/\s+/).forEach(function (word) {
+          if (row && g.measureText(row + ' ' + word).width > 800) { rows.push(row); row = ''; }
+          row = row ? row + ' ' + word : word;
+          while (g.measureText(row).width > 800) {
+            var letters = Array.from(row), n = letters.length;
+            while (n > 1 && g.measureText(letters.slice(0, n).join('')).width > 800) n--;
+            rows.push(letters.slice(0, n).join('')); row = letters.slice(n).join('');
+          }
+        });
+        if (row) rows.push(row);
+        return { rows: rows, size: size, weight: weight, color: color, gap: gap, tall: rows.length * size * 1.6 + gap };
+      };
+      var parts = [];
+      if (card.small) parts.push(wrap(card.small, 40, 500, '#4A625C', 14));
+      parts.push(wrap(card.title, 68, 700, '#00574B', 24));
+      card.lines.forEach(function (line) { parts.push(wrap(line, 42, 500, '#35564F', 10)); });
+      parts.push(wrap('جمعية متراحمون الخيرية، مشهرة برقم 2615', 32, 500, '#4A625C', 0));
+      var top = photo ? 620 : 0, inner = parts.reduce(function (sum, x) { return sum + x.tall; }, 0);
+      var H = Math.max(1080, Math.ceil(top + 40 + 60 + 180 + 40 + inner + 60 + 40));
+      canvas.width = W; canvas.height = H;
+      g.fillStyle = '#F9A826'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#FFFFFF'; g.fillRect(40, 40, W - 80, H - 80);
+      if (photo) {
+        var k = Math.max((W - 80) / photo.width, 620 / photo.height), w = (W - 80) / k, h = 620 / k;
+        g.drawImage(photo, (photo.width - w) / 2, (photo.height - h) / 4, w, h, 40, 40, W - 80, 620);
+      }
+      var y = top + 40 + Math.max(50, (H - top - 80 - 180 - 40 - inner) / 2);
+      var lw = 180 * logo.width / logo.height;
+      g.drawImage(logo, (W - lw) / 2, y, lw, 180); y += 220;
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+      parts.forEach(function (x) {
+        g.font = x.weight + ' ' + x.size + 'px ' + font; g.fillStyle = x.color;
+        x.rows.forEach(function (row) { g.fillText(row, W / 2, y + x.size * 0.8); y += x.size * 1.6; });
+        y += x.gap;
+      });
+      var blob = await new Promise(function (ok) { canvas.toBlob(ok, 'image/png'); });
+      if (!blob) return 'no';
+      var file = typeof File === 'function' ? new File([blob], 'motrahmoon-card.png', { type: 'image/png' }) : null;
+      if (file && matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); return 'shared'; }
+        catch (e) { if (e && e.name === 'AbortError') return ''; }
+      }
+      var link = document.createElement('a'), url = URL.createObjectURL(blob);
+      link.href = url; link.download = 'motrahmoon-card.png';
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      return 'saved';
+    } catch (_) { return 'no'; }
+  };
+
   /* A real link works with keyboard, middle-click, a new tab and blocked storage.
      Fragments never go to the server. Keep names and calculator inputs out of links. */
   DCLogic.give = function (project, amount, extra, page) {

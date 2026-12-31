@@ -48,7 +48,7 @@ const toEid = Math.round((Date.UTC(2027, 2, 9) - today) / DAY);
 const ended = toEid < -1;
 let num = '', when = '', whenNote = '';
 if (left > 0) {
-whenNote = 'البداية المتوقعة فلكيًا: الاثنين 8 فبراير 2027. والرؤية الشرعية مساء 7 فبراير هي التي تحدد.';
+whenNote = 'البداية المتوقعة فلكيًا: الاثنين 8 فبراير 2027. والرؤية الشرعية هي التي تحدد.';
 if (left === 1) when = 'يوم واحد على رمضان';
 else if (left === 2) when = 'يومان على رمضان';
 else { num = fmt(left); when = say(left, ['', '', 'أيام', 'يومًا', 'يوم']).split(' ')[1] + ' على رمضان'; }
@@ -91,7 +91,7 @@ const value = DCLogic.whole(prev[key], String(limit).length);
 if (value === null || value > limit || value + d < 1 || value + d > limit) return null;
 return { [key]: String(value + d) };
 });
-const toMode = (mode) => () => this.setState({ mode, count: '1' });
+const toMode = (mode) => () => { if (this.state.mode !== mode || !countOk) this.setState({ mode, count: '1' }); };
 const people = DCLogic.whole(s.people, 3), each = DCLogic.whole(s.each, 7);
 const peopleBad = people === null, eachBad = each === null;
 const fitrOk = !peopleBad && !eachBad;
