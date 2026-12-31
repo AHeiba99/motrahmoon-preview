@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   if (typeof HTMLDialogElement !== 'function' || !HTMLDialogElement.prototype.showModal) return;
-  var box = null, from = null;
+  var box = null, from = null, fromTop = 0;
 
   function make(tag, cls, text) {
     var n = document.createElement(tag);
@@ -36,7 +36,10 @@
       if (box.open) return;
       box.querySelector('.reel-film').textContent = '';
       document.documentElement.classList.remove('reel-open');
-      if (from && from.isConnected) from.focus({ preventScroll: true });
+      if (from && from.isConnected) {
+        from.focus({ preventScroll: true });
+        window.scrollTo({ top: fromTop, behavior: 'instant' });
+      }
       from = null;
     });
     document.body.append(box);
@@ -45,6 +48,7 @@
   function play(link, id) {
     if (!box) build();
     from = link;
+    fromTop = window.scrollY;
     var title = (link.innerText || '').replace(/\s*\n\s*/g, '، ').trim();
     box.querySelector('h2').textContent = title;
     box.querySelector('.reel-out').href = link.href;

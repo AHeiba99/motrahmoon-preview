@@ -74,52 +74,81 @@
     });
   };
   DCLogic.numberText = function (raw) {
-    var s = DCLogic.digits(raw).trim().replace(/[٬،]/g, ',').replace(/٫/g, '.').replace(/[\u00a0\u202f]/g, ' ');
-    if (!s) return '';
-    if (!/^(?:\d+|\d{1,3}([, ])\d{3}(?:\1\d{3})*)(?:\.\d+)?$/.test(s)) return null;
-    return s.replace(/[, ]/g, '');
+    if (typeof raw !== 'string') return null;
+    if (raw === '') return '';
+    if (/[\r\n]/.test(raw)) return null;
+    var s = raw.replace(/^[\s\u200e\u200f\u061c]+|[\s\u200e\u200f\u061c]+$/g, '');
+    if (/[\u200e\u200f\u061c]/.test(s)) return null;
+    s = DCLogic.digits(s).replace(/٫/g, '.');
+    if (!/^(?:\d+|\d{1,3}([,٬، \u00a0\u202f])\d{3}(?:\1\d{3})*)(?:\.\d+)?$/.test(s)) return null;
+    return s.replace(/[,٬، \u00a0\u202f]/g, '');
+  };
+  DCLogic.whole = function (raw, digits) {
+    var s = DCLogic.numberText(raw);
+    return s && s.length <= digits && /^\d+$/.test(s) && Number(s) > 0 ? Number(s) : null;
   };
   DCLogic.pounds = function (custom, preset) {
-    if (custom === '') return preset;
-    var s = DCLogic.numberText(custom);
-    return /^\d{1,9}$/.test(s) && Number(s) > 0 ? Number(s) : null;
+    return custom === '' ? preset : DCLogic.whole(custom, 9);
   };
   /* A length-limited field can end in half a surrogate pair. Encode it like a browser URL. */
+  DCLogic.occasions = ['صدقة جارية', 'صدقة عن متوفى', 'هدية زواج', 'هدية مولود', 'هدية رمضان', 'هدية عيد الأم'];
+  DCLogic.person = function (value) {
+    return value.replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim();
+  };
   DCLogic.encode = function (value) {
     return encodeURIComponent(value.replace(/[\uD800-\uDFFF]/gu, '\uFFFD'));
   };
 
-  /* One complete selection per navigation. Keep receipt sharing separate from new gifts. */
-  DCLogic.give = function (project, amount, extra, key) {
-    return function (e) {
-      if (e && (e.defaultPrevented || e.altKey || e.button)) return;
-      var next = Object.assign({ project: project, amount: amount ? String(amount) : '' }, extra);
-      if (!e || !(e.ctrlKey || e.metaKey || e.shiftKey)) {
-        try { sessionStorage.setItem(key || 'motrahmoon-donate', JSON.stringify(next)); return; } catch (_) {}
-      }
-      // A separate tab or blocked storage cannot reliably carry an amount. Ask for it again.
-      var link = e && e.currentTarget;
-      if (!link) return;
-      var href = link.getAttribute('href');
-      var params = new URLSearchParams({ choose: project, required: amount ? '1' : '0' });
-      if (next.gift) params.set('gift', next.occasion || '1');
-      if (next.all) params.set('all', '1');
-      link.setAttribute('href', href + '#' + params);
-      setTimeout(function () { link.setAttribute('href', href); }, 0);
-    };
+  /* A real link works with keyboard, middle-click, a new tab and blocked storage.
+     Fragments never go to the server. Keep names and calculator inputs out of links. */
+  DCLogic.give = function (project, amount, extra, page) {
+    var params = new URLSearchParams({ choose: project });
+    if (amount != null) params.set('amount', String(amount));
+    if (extra) {
+      if (extra.gift) params.set('gift', extra.occasion || '1');
+      if (extra.all) params.set('all', '1');
+      if (extra.calculated) params.set('calculated', '1');
+      if (extra.method) params.set('method', extra.method);
+      if (extra.zakat) params.set('zakat', '1');
+      if (extra.monthly) params.set('monthly', '1');
+    }
+    return (page || 'donate.html') + '#' + params;
+  };
+  DCLogic.previous = function (key) {
+    if (typeof performance !== 'undefined' && performance.getEntriesByType?.('navigation')[0]?.type === 'navigate') return null;
+    return typeof history !== 'undefined' && history.state && history.state[key];
   };
   DCLogic.take = function (key) {
     if (typeof location !== 'undefined' && location.hash.startsWith('#choose=')) {
       var params = new URLSearchParams(location.hash.slice(1));
-      return { project: params.get('choose'), choose: params.get('required') === '1',
-        gift: params.has('gift'), occasion: params.get('gift'), all: params.has('all') };
+      var amount = params.get('amount');
+      return { project: params.get('choose'), amount: amount,
+        choose: params.get('required') === '1' || amount === '' || params.getAll('amount').length > 1,
+        gift: params.has('gift'), occasion: params.get('gift'), all: params.has('all'),
+        calculated: params.get('calculated') === '1', method: params.get('method'),
+        zakat: params.get('zakat') === '1', monthly: params.get('monthly') === '1' };
     }
-    var value;
+    // Chromium can reuse the last entry for a fresh trip to the same bare URL.
+    return DCLogic.previous(key) || {};
+  };
+  // Only a calculator result can exceed the manual nine-digit limit.
+  DCLogic.carried = function (choice) {
+    if (choice.choose || typeof choice.amount !== 'string') return null;
+    if (choice.calculated && /^[1-9]\d{9,20}$/.test(choice.amount)) {
+      var result = BigInt(choice.amount);
+      // All three gold weights and all three cash fields at the calculator maximum.
+      return result <= 750000000007500000000n ? result : null;
+    }
+    return DCLogic.whole(choice.amount, 9);
+  };
+  DCLogic.remember = function (key, value) {
     try {
-      value = JSON.parse(sessionStorage.getItem(key));
-      sessionStorage.removeItem(key);
+      var state = Object.assign({}, history.state);
+      state[key] = value;
+      // Remove the incoming amount from the address once this history entry owns it.
+      if (location.hash.startsWith('#choose=')) history.replaceState(state, '', location.pathname + location.search);
+      else history.replaceState(state, '');
     } catch (_) {}
-    return value || {};
   };
 
   DCLogic.prototype.setState = function (change, done) {
@@ -275,6 +304,16 @@
     attributes(scope);
     inner = kids(t[5] || [], scope, { p: n, n: n.firstChild, keep: c.keep, svg: svg && tag !== 'foreignObject', ready: c.ready });
     value(scope);
+    // A single-line input otherwise joins separate pasted amounts (e.g. 12 and 34).
+    if (control && tag === 'input' && /^(numeric|decimal)$/.test(n.inputMode)) {
+      n.addEventListener('paste', function (event) {
+        var raw = event.clipboardData && event.clipboardData.getData('text/plain');
+        if (!raw || !/[\r\n]/.test(raw)) return;
+        event.preventDefault();
+        n.setRangeText(raw.replace(/\r\n?|\n/g, '↵'), n.selectionStart, n.selectionEnd, 'end');
+        n.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
     Object.keys(on).forEach(function (e) {
       n.addEventListener(e, function (event) { if (typeof calls[e] === 'function') return calls[e](event); });
     });
@@ -394,7 +433,7 @@
   /* ---------- pictures: old browsers without WebP get the JPG or PNG ---------- */
 
   function plain(img) {
-    if (/assets\/img\/[^?]+\.webp$/.test(img.getAttribute('src') || '')) img.src = img.getAttribute('src').replace(/\.webp$/, /logo/.test(img.src) ? '.png' : '.jpg');
+    if (/assets\/img\/[^?]+\.webp(?:\?.*)?$/.test(img.getAttribute('src') || '')) img.src = img.getAttribute('src').replace(/\.webp(?=\?|$)/, /logo/.test(img.src) ? '.png' : '.jpg');
   }
 
   /* ---------- public ---------- */
@@ -405,12 +444,6 @@
     start: function (name) {
       document.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'IMG') plain(e.target); }, true);
       Array.prototype.forEach.call(document.images, function (img) { if (img.complete && !img.naturalWidth && img.currentSrc) plain(img); });
-      document.addEventListener('click', function (e) {
-        var link = e.target.closest && e.target.closest('a[href="donate.html"]');
-        if (link && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
-          try { sessionStorage.removeItem('motrahmoon-donate'); } catch (_) {}
-        }
-      }, true);
       var app = document.getElementById('app'), ready = [];
       var page = start(name, {}, { p: app, n: app.firstChild, keep: true, svg: false, ready: ready });
       // History traversal can restore native control values silently after the page script ran.
