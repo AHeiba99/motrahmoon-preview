@@ -17,7 +17,7 @@ onName: (e) => this.setState({ name: e.target.value }),
 onTopic: (e) => this.setState({ topic: e.target.value }),
 onMessage: (e) => this.setState({ message: e.target.value }),
 waLink: wa(msg),
-verifyLink: wa('السلام عليكم، أريد التأكد من رقم حساب قبل التحويل.\nالرقم الذي وصلني: '),
+verifyLink: wa('السلام عليكم، أريد التأكد من بيانات تحويل قبل أن أدفع.\nالرقم الذي وصلني: '),
 helpLink: wa('السلام عليكم، أريد تقديم طلب مساعدة.\nالاسم ورقم التواصل: \nالمحافظة والمركز: \nنوع المساعدة: \nوصف الحالة: ')
 };
 }

@@ -9,7 +9,7 @@ const choice = DCLogic.take('donation');
 const start = names.includes(choice.project) ? choice.project : names[0];
 const occasion = occasions.includes(choice.occasion) ? choice.occasion : occasions[0];
 const gift = choice.gift === true, all = choice.all === true;
-this.methods = ['تحويل بنكي', 'إنستا باي', 'فودافون كاش'];
+this.methods = '' ? ['تحويل بنكي', 'إنستا باي', 'فودافون كاش'] : ['فودافون كاش', 'إنستا باي'];
 const picked = DCLogic.carried(choice);
 const preset = [100, 200, 500, 1000].includes(picked);
 const amount = preset ? picked : choice.amount == null && !choice.choose ? 200 : null;

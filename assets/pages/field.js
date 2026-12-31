@@ -30,7 +30,7 @@ const data = [
 ['food', 'تجهيز 20 شنطة في المطبخ', 'أكتوبر 2025', W + 'bj6EzDisSOE', 'packing.webp?v=0365e66cba258528', 'أيدٍ بقفازات تجهز الطعام', 1],
 ['home', 'سقف خشبي لبيت', 'سبتمبر 2025', W + 'wbpwY8iTpmA', 'roof-nail.webp?v=48db8aa518505e4c', 'متطوع يثبت ألواح السقف بمطرقة'],
 ['care', 'جهازا تنفس لمرضى', 'المنوفية، أكتوبر 2024', S + 'xxXifKx1lL8', 'nebulizers.webp?v=00960f2dce054752', 'جهازا تنفس على سترة متراحمون'],
-['faith', 'بدء بناء مسجد', 'ملاوي، [تاريخ النشر]', W + 'JJXgks4UxGE', 'africa-wall.webp?v=0b62fdf68c16b46f', 'جدار مسجد من الطوب أثناء البناء', 1]
+['faith', 'بدء بناء مسجد', 'ملاوي، أكتوبر 2024', W + 'JJXgks4UxGE', 'africa-wall.webp?v=0b62fdf68c16b46f', 'جدار مسجد من الطوب أثناء البناء', 1]
 ];
 const list = data.filter((d, n) => c === 'all' ? n > 0 : d[0] === c);
 const clips = list.slice(0, s.count).map((d, n) => ({ id: 'clip-' + n, title: d[1], meta: d[2], url: d[3], img: B + d[4], alt: d[5], flex: d[6] ? '2 1 max(296px, 35.6%)' : '1 1 max(138px, 17%)', max: d[6] ? '620px' : '340px', at: d[7] || '50% 50%', zoom: d[8] || '100%' }));

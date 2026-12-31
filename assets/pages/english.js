@@ -29,7 +29,7 @@ const rate = decimal(s.rate, 8);
 const rateBad = s.rate !== '' && !rate;
 const rateOk = !!rate;
 const costs = [
-['Water connection', 'You can give any amount towards one', 0],
+['Water connection', 'July 2025. Ask us for today’s cost', 4000],
 ['Well', 'With a hand pump', 0],
 ['A share in a food bag', 'One fifth of a full bag', 100],
 ['A full food bag', 'Contents listed below', 500],
@@ -41,7 +41,7 @@ const costs = [
 ['Mosque', 'Fayoum, April 2026', 100000]
 ].map(([name, note, egp]) => ({ name: name, note: note, price: egp ? formatInteger(egp) + ' EGP' : '[price to confirm]', hasConv: !!egp && rateOk, conv: egp && rateOk ? money(BigInt(egp) * rate.scale, rate.units) + ' ' + s.cur : '' }));
 const options = {
-water: ['a water connection', true, 'Price of a full connection: [to confirm]. You can give any amount towards one.'],
+water: ['a water connection', true, 'A full connection cost 4,000 EGP in July 2025. Ask us for today’s cost, or give any amount towards one.'],
 well: ['a well', true, 'Price of a well: [to confirm].'],
 roof: ['a roof for a home', true, 'Two past roofs cost 15,500 EGP and 29,175 EGP.'],
 food: ['food bags', true, 'A full bag is 500 EGP. A share is 100 EGP.'],
