@@ -17,10 +17,12 @@ html:not([data-ready]) [data-clock],html:not([data-ready]) #app a:not([href]){vi
 @media (max-width:1020px){.mq-0-1020{display:none!important}}
 @media (max-width:640px){.mq-0-640{display:none!important}}
 @media (max-width:639px){.mq-0-639{display:none!important}}
+@media (max-width:1140px){.mq-0-1140{display:none!important}}
 @media (min-width:639.02px){.mq-640-up{display:none!important}}
 @media (min-width:640.02px) and (max-width:935px){.mq-641-935{display:none!important}}
 @media (min-width:935.02px){.mq-936-up{display:none!important}}
 @media (min-width:1020.02px){.mq-1021-up{display:none!important}}
+@media (min-width:1140.02px){.mq-1141-up{display:none!important}}
 .reel{box-sizing:border-box;width:min(94vw,calc((100dvh - 190px) * 9 / 16),440px);min-width:min(94vw,260px);max-width:none;max-height:96vh;max-height:96dvh;overflow:auto;margin:auto;padding:14px;border:0;border-radius:20px;background:#003B33;color:#fff;font:400 16px/1.6 Alexandria,Tahoma,sans-serif}
 .reel::backdrop{background:rgba(0,26,22,.82)}
 .reel-open{overflow:hidden}
@@ -34,6 +36,7 @@ html:not([data-ready]) [data-clock],html:not([data-ready]) #app a:not([href]){vi
 .reel button:focus-visible,.reel a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .trial{position:fixed;left:0;top:38%;z-index:9;padding:10px 2px;border-radius:0 8px 8px 0;background:#12332D;color:#fff;font:500 12px/1.5 Alexandria,Tahoma,sans-serif;writing-mode:vertical-rl;pointer-events:none;opacity:.88}
 @media print{.trial{display:none}}
+.trial:lang(en){left:auto;right:0;border-radius:8px 0 0 8px}
 a[href],button,summary{min-height:44px;min-width:44px;box-sizing:border-box}
 a[href]{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 :where(p,h2,h3,li) > a[href]{line-height:1.65;vertical-align:middle}

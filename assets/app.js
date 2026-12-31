@@ -19,7 +19,7 @@
   'use strict';
 
   var SVG = 'http://www.w3.org/2000/svg';
-  var FILES = { Main: 'index', Field: 'gallery', English: 'en' };
+  var FILES = { Main: 'index', Field: 'gallery', English: 'abroad' };
   var pages = {};
 
   /* ---------- values (also used by build.mjs to write the HTML) ---------- */
@@ -41,9 +41,9 @@
     return out;
   }
 
-  /* 'Donate.dc.html' in the design is 'donate.html' on the site. */
+  /* 'Donate.dc.html' in the design is 'donate.html' on the site. The other language is one folder down or up. */
   function link(url) {
-    return url.replace(/^([A-Z][A-Za-z]*)\.dc\.html/, function (all, name) { return (FILES[name] || name.toLowerCase()) + '.html'; });
+    return url.replace(/^(en\/|\.\.\/)?([A-Z][A-Za-z]*)\.dc\.html/, function (all, folder, name) { return (folder || '') + (FILES[name] || name.toLowerCase()) + '.html'; });
   }
 
   /* Returns the attribute's text, or null when the attribute should not be there. */
@@ -178,6 +178,9 @@
     }
     return (page || 'donate.html') + '#' + params;
   };
+  /* Project, occasion and method names in the other language -> this one. The build fills this list. */
+  DCLogic.words = {"Water connection":"وصلة مياه","Water well":"بئر مياه","Roof for a home":"سقف لبيت","Food bag":"شنطة غذائية","Winter warmth":"دفء الشتاء","Where it is needed most":"حيث الحاجة أكبر","Zakat":"زكاة المال","Building a mosque":"بناء مسجد","Quran school":"دار تحفيظ","Medical devices":"أجهزة طبية","Surgery":"عملية جراحية","Food in Gaza":"إطعام في غزة","Appliances for a bride":"تجهيز عروسة","School campaign":"حملة المدارس","Ongoing charity, sadaqah jariyah":"صدقة جارية","Charity for someone who has died":"صدقة عن متوفى","Wedding gift":"هدية زواج","New baby gift":"هدية مولود","Ramadan gift":"هدية رمضان","Mother’s Day gift":"هدية عيد الأم","Bank transfer":"تحويل بنكي","InstaPay":"إنستا باي","Vodafone Cash":"فودافون كاش"};
+  DCLogic.word = function (value) { return value !== null && Object.hasOwn(DCLogic.words, value) ? DCLogic.words[value] : value; };
   DCLogic.previous = function (key) {
     if (typeof performance !== 'undefined' && performance.getEntriesByType?.('navigation')[0]?.type === 'navigate') return null;
     return typeof history !== 'undefined' && history.state && history.state[key];
@@ -186,10 +189,10 @@
     if (typeof location !== 'undefined' && location.hash.startsWith('#choose=')) {
       var params = new URLSearchParams(location.hash.slice(1));
       var amount = params.get('amount');
-      return { project: params.get('choose'), amount: amount,
+      return { project: DCLogic.word(params.get('choose')), amount: amount,
         choose: params.get('required') === '1' || amount === '' || params.getAll('amount').length > 1,
-        gift: params.has('gift'), occasion: params.get('gift'), all: params.has('all'),
-        calculated: params.get('calculated') === '1', method: params.get('method'),
+        gift: params.has('gift'), occasion: DCLogic.word(params.get('gift')), all: params.has('all'),
+        calculated: params.get('calculated') === '1', method: DCLogic.word(params.get('method')),
         zakat: params.get('zakat') === '1', monthly: params.get('monthly') === '1' };
     }
     // Chromium can reuse the last entry for a fresh trip to the same bare URL.
@@ -515,6 +518,12 @@
         setTimeout(function () { page.forceUpdate(); }, 0);
       });
       run(ready);
+      /* Changing the language, or going to "Give from abroad", keeps the chosen project and amount. */
+      var carry = function (e) {
+        var a = e.target.closest && e.target.closest('a[hreflang], a[href*="abroad.html"]');
+        if (a && page.choice) a.href = a.getAttribute('href').split('#')[0] + page.choice();
+      };
+      ['pointerdown', 'focusin', 'click'].forEach(function (type) { app.addEventListener(type, carry, true); });
       app.querySelectorAll('[data-pending]').forEach(function (el) {
         el.disabled = false;
         el.removeAttribute('data-pending');
