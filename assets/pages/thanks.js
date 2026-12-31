@@ -51,7 +51,7 @@ shareLink: 'https://wa.me/?text=' + DCLogic.encode(text),
 copyLabel: s.copied === 'yes' ? 'تم النسخ' : 'نسخ النص',
 copyNote: s.copied === 'yes' ? 'نُسخ النص. الصقه حيث تحب.' : s.copied === 'no' ? 'لم نستطع النسخ. حدد النص أعلاه وانسخه.' : '',
 copy: async () => { let r = 'yes'; try { await navigator.clipboard.writeText(text); } catch (e) { r = 'no'; } this.setState({ copied: r }); },
-cardLabel: s.card === 'busy' ? 'نجهّز الصورة…' : 'احفظ الكارت صورة', cardNote: { saved: 'حُفظت الصورة على جهازك.', no: 'لم نستطع حفظ الصورة. التقط صورة للشاشة.' }[s.card] || '',
+cardLabel: s.card === 'busy' ? 'نجهّز الصورة…' : 'احفظ الكارت صورة', cardNote: { saved: 'بدأ تنزيل الصورة. ستجدها في التنزيلات.', no: 'لم نستطع حفظ الصورة. التقط صورة للشاشة.' }[s.card] || '',
 saveCard: async () => {
 if (s.card === 'busy') return;
 this.setState({ card: 'busy' });
