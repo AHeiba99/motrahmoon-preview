@@ -7,7 +7,7 @@ this.state = { cur: 'USD', rate: '', project: 'water', amount: '', unit: 'cur', 
 }
 renderVals() {
 const s = this.state;
-const WA = 'https://wa.me/201055838929?text=';
+const WA = 'https://wa.me/201050929665?text=';
 const decimal = (raw, places) => {
 const text = DCLogic.numberText(raw);
 if (!text || text.length > 10) return null;
@@ -80,7 +80,7 @@ gift: { ...look(!s.isZakat), pick: () => this.setState({ isZakat: false }) }, za
 country: s.country, onCountry: put('country'), name: s.name, onName: put('name'),
 message: msg, ready: ready, notReady: !ready, todo: rateBad ? 'Correct or clear the rate first.' : amountOk ? 'Choose a project that can take zakat first.' : 'Add an amount first.',
 check: () => { this.setState({ tried: true }); focus(rateBad ? 'rate' : amountOk ? 'project' : 'amount'); },
-waLink: ready ? WA + DCLogic.encode(msg) : null, mailLink: ready ? 'mailto:info@motrahmoon.org?subject=' + encodeURIComponent('A gift from abroad') + '&body=' + DCLogic.encode(msg) : null,
+waLink: ready ? WA + DCLogic.encode(msg) : null, mailLink: ready ? 'mailto:motrahmoon@gmail.com?subject=' + encodeURIComponent('A gift from abroad') + '&body=' + DCLogic.encode(msg) : null,
 helloLink: WA + encodeURIComponent('Hello Motrahmoon. I have a question about giving from abroad.')
 };
 }

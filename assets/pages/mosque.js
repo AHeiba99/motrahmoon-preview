@@ -11,7 +11,7 @@ const list = [
 ['africa-wall.webp?v=0b62fdf68c16b46f', 'بناء جدار من الطوب لمسجد في ملاوي', '25% 50%', '100%']
 ];
 const photos = list.map(([id, alt, pos, size], n) => ({ src: 'assets/img/' + id, alt: alt, pos: pos, size: size, on: n === i, line: n === i ? '#00574B' : 'transparent', pick: () => this.setState({ i: n }) }));
-const costLink = 'https://wa.me/201055838929?text=' + encodeURIComponent('السلام عليكم، أريد معرفة تفاصيل تكلفة مسجد الفيوم، أبريل 2026، بمبلغ 100,000 ج.م.');
+const costLink = 'https://wa.me/201050929665?text=' + encodeURIComponent('السلام عليكم، أريد معرفة تفاصيل تكلفة مسجد الفيوم، أبريل 2026، بمبلغ 100,000 ج.م.');
 const give = DCLogic.give('بناء مسجد');
 return { photos: photos, photo: photos[i].src, alt: photos[i].alt, pos: photos[i].pos, size: photos[i].size, give: give, costLink: costLink };
 }

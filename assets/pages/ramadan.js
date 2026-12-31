@@ -110,7 +110,7 @@ extras: 'ومع كل شنطة لوبيا وملح.',
 people: s.people, each: s.each, peopleBad: peopleBad, eachBad: eachBad, eachLow: !eachBad && each < 35,
 onPeople: (e) => this.setState({ people: e.target.value }), onEach: (e) => this.setState({ each: e.target.value }), morePeople: step('people', 999, 1), lessPeople: step('people', 999, -1),
 fitrOk: fitrOk, fitrTotal: fitrTotal,
-fitrLink: fitrOk ? 'https://wa.me/201055838929?text=' + encodeURIComponent('السلام عليكم، أريد إخراج زكاة الفطر. عدد الأفراد: ' + people + '، والمبلغ: ' + fitrTotal + ' ج.م. هل تستقبلونها، وما آخر موعد؟') : null,
+fitrLink: fitrOk ? 'https://wa.me/201050929665?text=' + encodeURIComponent('السلام عليكم، أريد إخراج زكاة الفطر. عدد الأفراد: ' + people + '، والمبلغ: ' + fitrTotal + ' ج.م. هل تستقبلونها، وما آخر موعد؟') : null,
 goBag: countOk ? go('شنطة غذائية', total) : null, goGift: go('شنطة غذائية', 500, { gift: true, occasion: 'هدية رمضان' }), goGaza: go('إطعام في غزة')
 };
 }

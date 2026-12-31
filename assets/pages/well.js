@@ -11,7 +11,7 @@ const list = [
 ['well-pipe.webp?v=d46133c3f12d6cda', 'عمال ينزلون ماسورة بئر في الأرض', '50% 50%', '100%']
 ];
 const photos = list.map(([id, alt, pos, size], n) => ({ src: 'assets/img/' + id, alt: alt, pos: pos, size: size, on: n === i, line: n === i ? '#00574B' : 'transparent', pick: () => this.setState({ i: n }) }));
-const costLink = 'https://wa.me/201055838929?text=' + encodeURIComponent('السلام عليكم، أريد معرفة تفاصيل تكلفة بئر المياه.');
+const costLink = 'https://wa.me/201050929665?text=' + encodeURIComponent('السلام عليكم، أريد معرفة تفاصيل تكلفة بئر المياه.');
 const give = DCLogic.give('بئر مياه');
 const wells = [
 { no: '23', url: 'https://www.youtube.com/shorts/ZsM9WyoeOS8', date: '24 فبراير 2026' },

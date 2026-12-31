@@ -12,7 +12,7 @@ label: label,
 ...look(s[key].includes(label)),
 pick: () => this.setState((p) => ({ [key]: p[key].includes(label) ? p[key].filter((x) => x !== label) : all.filter((x) => x === label || p[key].includes(x)) }))
 }));
-const areas = toggles('areas', ['العمل الميداني', 'المطبخ والتعبئة', 'القوافل الطبية', 'التصوير والتوثيق', 'التنسيق والتواصل']);
+const areas = toggles('areas', ['العمل الميداني', 'المطبخ والتعبئة', 'المساعدات الطبية', 'التصوير والتوثيق', 'التنسيق والتواصل']);
 const days = toggles('days', ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة']);
 const govs = ['الإسكندرية', 'البحيرة', 'القاهرة', 'الجيزة', 'القليوبية', 'الغربية', 'المنوفية', 'كفر الشيخ', 'الدقهلية', 'الشرقية', 'دمياط', 'بورسعيد', 'الإسماعيلية', 'السويس', 'شمال سيناء', 'جنوب سيناء', 'مطروح', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'الوادي الجديد'].map((g) => ({ label: g }));
 const lines = ['السلام عليكم، أريد التطوع مع متراحمون.'];
@@ -23,7 +23,7 @@ if (s.days.length) lines.push('الأيام المناسبة: ' + s.days.join('�
 return {
 name: s.name, gov: s.gov, govs: govs, areas: areas, days: days,
 onName: (e) => this.setState({ name: e.target.value }), onGov: (e) => this.setState({ gov: e.target.value }),
-waLink: 'https://wa.me/201055838929?text=' + DCLogic.encode(lines.join('\n'))
+waLink: 'https://wa.me/201050929665?text=' + DCLogic.encode(lines.join('\n'))
 };
 }
 }

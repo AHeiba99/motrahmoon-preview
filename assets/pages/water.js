@@ -15,7 +15,7 @@ const list = [
 ['fayoum-line.webp?v=74680950bc72aae8', 'حفار يشق مسار خط مياه في شارع']
 ];
 const photos = list.map(([id, alt], n) => ({ src: 'assets/img/' + id, alt: alt, on: n === i, line: n === i ? '#00574B' : 'transparent', pick: () => this.setState({ i: n }) }));
-const costLink = 'https://wa.me/201055838929?text=' + encodeURIComponent('السلام عليكم، أريد معرفة تفاصيل تكلفة وصلة المياه.');
+const costLink = 'https://wa.me/201050929665?text=' + encodeURIComponent('السلام عليكم، أريد معرفة تفاصيل تكلفة وصلة المياه.');
 const give = DCLogic.give('وصلة مياه');
 return { give: give, costLink: costLink, photos: photos, photo: photos[i].src, alt: photos[i].alt };
 }

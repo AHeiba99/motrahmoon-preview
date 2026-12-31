@@ -6,7 +6,7 @@ this.state = { name: '', topic: 'سؤال عن تبرع', message: '' };
 }
 renderVals() {
 const s = this.state;
-const wa = (text) => 'https://wa.me/201055838929?text=' + DCLogic.encode(text);
+const wa = (text) => 'https://wa.me/201050929665?text=' + DCLogic.encode(text);
 const name = s.name.trim();
 const body = s.message.trim();
 let msg = 'السلام عليكم' + (name ? '، أنا ' + name : '') + '.\nالموضوع: ' + s.topic;

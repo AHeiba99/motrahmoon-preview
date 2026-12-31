@@ -3,8 +3,8 @@ class Component extends DCLogic {
 renderVals() {
 const text = 'السلام عليكم، أريد حذف بيانات أو صورة تخصني.\nما أريد حذفه: \nالرابط إن وُجد: ';
 return {
-deleteLink: 'https://wa.me/201055838929?text=' + encodeURIComponent(text),
-mailLink: 'mailto:info@motrahmoon.org?subject=' + encodeURIComponent('طلب حذف') + '&body=' + encodeURIComponent(text)
+deleteLink: 'https://wa.me/201050929665?text=' + encodeURIComponent(text),
+mailLink: 'mailto:motrahmoon@gmail.com?subject=' + encodeURIComponent('طلب حذف') + '&body=' + encodeURIComponent(text)
 };
 }
 }

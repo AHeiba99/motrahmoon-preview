@@ -38,7 +38,7 @@ renderVals() {
 const s = this.state;
 const p = PROJECTS.find((x) => x[0] === s.project) || PROJECTS[0];
 const name = DCLogic.person(s.name);
-const wa = (t) => 'https://wa.me/201055838929?text=' + DCLogic.encode(t);
+const wa = (t) => 'https://wa.me/201050929665?text=' + DCLogic.encode(t);
 const text = p[1] + ' مع جمعية متراحمون الخيرية.\nإن أحببت أن تشارك، فهذه صفحتهم على فيسبوك:\nhttps://www.facebook.com/100095272241474' + (name ? '\n' + name : '');
 return {
 projects: PROJECTS.map((x) => ({ label: x[0] })),
